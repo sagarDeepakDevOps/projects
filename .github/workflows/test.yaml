@@ -3,6 +3,7 @@ name: learning GH
 on: 
   push:  
     branches: [main, "feat/**"]
+    path-ignore: ["**.md"]
 
 jobs:
   greet:
