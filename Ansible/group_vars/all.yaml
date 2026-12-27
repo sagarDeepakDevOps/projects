@@ -1,0 +1,23 @@
+---
+# Global defaults you can edit without changing roles
+
+# APT repository stream only. Initialization uses the installed kubeadm patch version.
+k8s_version: "v1.36"
+
+# # Pod CIDR used by your CNI
+kube_pod_subnet: "10.244.0.0/16"
+
+# # Paths on controller (override if your username differs)
+kube_config_path: "/home/deepak/.kube/config"
+kubeadm_join_cmd_path: "/home/deepak/kubeadm_join_cmd.sh"
+
+# Optional: override Docker packages (to pin versions, append =<version>)
+# docker_packages:
+#   - docker-ce
+#   - docker-ce-cli
+#   - containerd.io
+#   - docker-buildx-plugin
+#   - docker-compose-plugin
+
+
+

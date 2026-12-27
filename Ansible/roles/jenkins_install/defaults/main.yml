@@ -1,0 +1,19 @@
+---
+jenkins_java_package: openjdk-21-jre
+jenkins_java_package_state: present
+jenkins_prerequisite_packages:
+  - ca-certificates
+  - fontconfig
+  - python3-debian
+jenkins_apt_cache_valid_time: 3600
+
+jenkins_repository_name: jenkins
+jenkins_repository_url: https://pkg.jenkins.io/debian-stable
+jenkins_repository_suite: binary/
+jenkins_repository_key_url: "{{ jenkins_repository_url }}/jenkins.io-2026.key"
+jenkins_keyring_directory: /etc/apt/keyrings
+jenkins_keyring_path: "{{ jenkins_keyring_directory }}/jenkins-keyring.asc"
+
+jenkins_package: jenkins
+jenkins_package_state: present
+jenkins_service: jenkins

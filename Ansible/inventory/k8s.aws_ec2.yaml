@@ -1,0 +1,18 @@
+---
+plugin: amazon.aws.aws_ec2
+
+regions:
+  - us-east-2
+
+filters:
+  instance-state-name: running
+  tag:Role: k8s
+
+groups:
+  master: "'Master01' in tags.Name"
+  worker: "'worker01' in tags.Name"
+  
+compose:
+  ansible_host: public_ip_address
+  ansible_user: "'ubuntu'"
+

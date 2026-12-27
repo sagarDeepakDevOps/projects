@@ -1,0 +1,5 @@
+- name: Join worker nodes
+  hosts: worker
+  become: true
+  roles:
+    - roles/kubeadm_join

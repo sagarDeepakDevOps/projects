@@ -1,0 +1,28 @@
+
+---
+- name: change hostname on master node
+  hosts: master
+  become: true
+
+  vars:
+    new_hostname: master01
+
+  tasks:
+    - name: change hostname
+      ansible.builtin.hostname:
+        name: "{{ new_hostname }}"
+      when: new_hostname is defined
+
+
+- name: change hostname on worker-01 node
+  hosts: worker
+  become: true
+
+  vars:
+    new_hostname: worker01
+
+  tasks:
+    - name: change hostname
+      ansible.builtin.hostname:
+        name: "{{ new_hostname }}"
+      when: new_hostname is defined

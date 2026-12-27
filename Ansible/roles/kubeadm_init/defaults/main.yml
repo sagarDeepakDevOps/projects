@@ -1,0 +1,5 @@
+---
+kubeadm_join_cmd_path: "/home/deepak/kubeadm_join_cmd.sh"
+kube_config_path: "/home/deepak/.kube/config"
+
+

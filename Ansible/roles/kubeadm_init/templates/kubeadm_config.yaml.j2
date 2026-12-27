@@ -1,0 +1,9 @@
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+kubernetesVersion: "{{ kubeadm_version.stdout }}"
+controlPlaneEndpoint: "{{ private_ip_address }}:6443"
+apiServer:
+  certSANs:
+    - "{{ public_ip_address }}"
+networking:
+  podSubnet: "{{ kube_pod_subnet }}"

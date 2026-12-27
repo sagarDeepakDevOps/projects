@@ -1,0 +1,54 @@
+---
+- name: Check that the target is Ubuntu
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] == 'Ubuntu'
+    fail_msg: This role requires Ubuntu.
+
+- name: Install repository prerequisites
+  ansible.builtin.apt:
+    name: "{{ jenkins_prerequisite_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: "{{ jenkins_apt_cache_valid_time }}"
+
+- name: Install Java
+  ansible.builtin.apt:
+    name: "{{ jenkins_java_package }}"
+    state: "{{ jenkins_java_package_state }}"
+  notify: Restart Jenkins
+
+- name: Create APT keyring directory
+  ansible.builtin.file:
+    path: "{{ jenkins_keyring_directory }}"
+    state: directory
+    mode: '0755'
+
+- name: Download Jenkins repository signing key
+  ansible.builtin.get_url:
+    url: "{{ jenkins_repository_key_url }}"
+    dest: "{{ jenkins_keyring_path }}"
+    mode: '0644'
+
+- name: Add Jenkins LTS repository
+  ansible.builtin.deb822_repository:
+    name: "{{ jenkins_repository_name }}"
+    types: [deb]
+    uris: "{{ jenkins_repository_url }}"
+    suites: ["{{ jenkins_repository_suite }}"]
+    signed_by: "{{ jenkins_keyring_path }}"
+    state: present
+  register: jenkins_repository_result
+
+- name: Install Jenkins
+  ansible.builtin.apt:
+    name: "{{ jenkins_package }}"
+    state: "{{ jenkins_package_state }}"
+    update_cache: "{{ jenkins_repository_result.changed }}"
+  notify: Restart Jenkins
+
+- name: Enable and start Jenkins
+  ansible.builtin.systemd_service:
+    name: "{{ jenkins_service }}"
+    enabled: true
+    state: started

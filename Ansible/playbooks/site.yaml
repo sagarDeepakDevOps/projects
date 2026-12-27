@@ -1,0 +1,7 @@
+---
+- import_playbook: hostname.yaml
+- import_playbook: docker_install.yaml
+- import_playbook: k8s_prerequisites.yaml
+- import_playbook: k8s_components.yaml
+- import_playbook: kubeadm_init.yml
+- import_playbook: kubeadm_join.yml

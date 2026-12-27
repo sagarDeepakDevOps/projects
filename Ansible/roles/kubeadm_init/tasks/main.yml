@@ -1,0 +1,90 @@
+---
+- name: Get the installed kubeadm version
+  command: kubeadm version -o short
+  register: kubeadm_version
+  changed_when: false
+  check_mode: false
+
+- name: Generate kubeadm config file
+  template:
+    src: kubeadm_config.yaml.j2
+    dest: /tmp/kubeadm_config.yaml
+
+- name: Initialize Kubernetes control plane
+  command: kubeadm init --config=/tmp/kubeadm_config.yaml
+  register: kubeadm_init_output
+  args:
+    creates: /etc/kubernetes/admin.conf
+
+- name: Switch previously initialized masters to the private API endpoint
+  replace:
+    path: /etc/kubernetes/admin.conf
+    regexp: '^([ \t]*server: https://){{ public_ip_address | regex_escape }}:6443$'
+    replace: '\g<1>{{ private_ip_address }}:6443'
+
+- name: Create .kube directory
+  file:
+    path: /home/ubuntu/.kube
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: 0755
+
+- name: Copy admin.conf to user's kube config
+  copy:
+    src: /etc/kubernetes/admin.conf
+    dest: /home/ubuntu/.kube/config
+    remote_src: yes
+    owner: ubuntu
+    group: ubuntu
+    mode: '0600'
+
+- name: Read the master kubeconfig for the Ansible controller
+  slurp:
+    src: /etc/kubernetes/admin.conf
+  register: master_kubeconfig
+  no_log: true
+
+- name: Save the controller kubeconfig with the public API endpoint
+  copy:
+    content: "{{ master_kubeconfig.content | b64decode | replace('https://' ~ private_ip_address ~ ':6443', 'https://' ~ public_ip_address ~ ':6443') }}"
+    dest: "{{ kube_config_path }}"
+    mode: '0600'
+  delegate_to: localhost
+  become: false
+  no_log: true
+
+- name: Wait for the Kubernetes API before installing Calico
+  command: kubectl --kubeconfig=/etc/kubernetes/admin.conf --request-timeout=5s get --raw=/readyz
+  register: api_ready
+  changed_when: false
+  until: api_ready.rc == 0
+  retries: 12
+  delay: 5
+
+- name: Download Calico CNI manifest
+  get_url:
+    url: https://raw.githubusercontent.com/projectcalico/calico/v3.27.0/manifests/calico.yaml
+    dest: /tmp/calico.yaml
+    mode: '0644'
+
+- name: Install Calico CNI
+  command: kubectl --kubeconfig=/etc/kubernetes/admin.conf apply -f /tmp/calico.yaml
+
+- name: Extract kubeadm join command
+  command: kubeadm token create --kubeconfig=/etc/kubernetes/admin.conf --print-join-command
+  register: join_command
+  changed_when: false
+
+- name: Save join command to file
+  copy:
+    content: "{{ join_command.stdout }}"
+    dest: /tmp/kubeadm_join_cmd.sh
+    mode: 0700
+
+- name: Fetch kubeadm join script to controller
+  fetch:
+    src: /tmp/kubeadm_join_cmd.sh
+    dest: "{{ kubeadm_join_cmd_path }}"
+    flat: yes
+
