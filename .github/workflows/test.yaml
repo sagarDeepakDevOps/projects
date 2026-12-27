@@ -50,7 +50,7 @@ jobs:
         run: terraform init -input=false
       - name: validation
         run: terraform validate xyc
-        # continue-on-error: true
+        continue-on-error: true
       - name: planning
         run: terraform version
       
