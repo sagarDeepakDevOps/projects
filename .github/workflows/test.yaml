@@ -12,7 +12,10 @@ on:
         type: choice
         options: [dev,stage,qa,prod]
         default: dev
-        
+      dry-run:
+        description: only show what to deploy
+        type: boolean
+        default: true
 
 jobs:
   Test:
