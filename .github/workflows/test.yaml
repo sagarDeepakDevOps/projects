@@ -1,0 +1,18 @@
+name: learning GH
+
+on: push
+
+jobs:
+  greet:
+  runs-on: ubuntu-latest
+  steps:
+    - name: run command
+      run: echo "Learning GH "
+
+    - name: Runner info
+      run: |
+        uname -a
+        ls -a
+        whoami
+
+    
