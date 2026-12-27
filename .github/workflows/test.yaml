@@ -4,13 +4,23 @@ on:
   push:  
     branches: [main, "feat/**"]
     paths-ignore: ["**.md"]
-    
+
   workflow_dispatch:
 
 jobs:
-  greet:
+  Test:
     runs-on: ubuntu-latest
     steps:
+      - name: checking event activity
+
+        env:
+          EVENT_ACTION: ${{ github.event.action }}
+          
+        run: |
+          echo "Event: $GITHUB_EVENT_NAME"
+          echo "Activity: ${EVENT_ACTION:-none}"
+
+
       - name: run command
         run: echo "Learning GH "
 
