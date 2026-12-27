@@ -6,6 +6,13 @@ on:
     paths-ignore: ["**.md"]
 
   workflow_dispatch:
+    inputs:
+      env: 
+        description: where to deploy
+        type: choice
+        options: [dev,stage,qa,prod]
+        default: dev
+        
 
 jobs:
   Test:
@@ -15,7 +22,7 @@ jobs:
 
         env:
           EVENT_ACTION: ${{ github.event.action }}
-          
+
         run: |
           echo "Event: $GITHUB_EVENT_NAME"
           echo "Activity: ${EVENT_ACTION:-none}"
