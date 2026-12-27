@@ -11,6 +11,7 @@ jobs:
 
       - name: Runner info
         run: |
+          pwd
           uname -a
           ls -a
           whoami
